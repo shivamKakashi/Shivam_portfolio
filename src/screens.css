@@ -1,0 +1,343 @@
+/* Browser-window mock-ups of my work projects, used by layouts 2 and 3.
+   A screen plays its small entrance animation when it gets the class "on". */
+
+.browser {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.s-device-bar {
+  flex: none;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.s-device-bar > i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.s-url {
+  margin: 0 auto;
+  padding: 3px 16px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--paper);
+  transform: translateX(-16px);
+}
+
+.s-screens {
+  position: relative;
+  flex: 1;
+}
+
+.s-screen {
+  position: absolute;
+  inset: 0;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.76rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.45s, transform 0.6s var(--ease);
+}
+
+.s-screen.on {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Chat screen */
+.s-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.s-file-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.s-msg {
+  max-width: 80%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  line-height: 1.45;
+}
+
+.s-msg.user {
+  align-self: flex-end;
+  background: var(--deep);
+  color: var(--on-deep);
+  border-bottom-right-radius: 4px;
+}
+
+.s-msg.bot {
+  align-self: flex-start;
+  background: var(--paper);
+  border-bottom-left-radius: 4px;
+}
+
+.s-word {
+  opacity: 0;
+}
+
+.on .s-word {
+  animation: rise 0.35s both;
+  animation-delay: calc(0.5s + var(--w) * 60ms);
+  opacity: 1;
+}
+
+.s-sources {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  opacity: 0;
+}
+
+.on .s-sources {
+  opacity: 1;
+  animation: rise 0.4s 1.7s both;
+}
+
+.s-sources b {
+  font-weight: 500;
+  font-size: 0.66rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--chip-ink);
+}
+
+.s-input {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.s-input span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--btn);
+  color: var(--on-btn);
+}
+
+/* Jobs screen */
+.s-search {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.s-search span {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.s-search b {
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--btn);
+  color: var(--on-btn);
+}
+
+.s-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.s-filters span {
+  font-size: 0.68rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--chip-ink);
+}
+
+.s-jobs,
+.s-txns {
+  display: grid;
+  gap: 6px;
+}
+
+.s-jobs li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.on .s-jobs li,
+.on .s-txns li,
+.on .s-formula span {
+  animation: rise 0.5s both;
+  animation-delay: calc(0.3s + var(--w) * 0.12s);
+}
+
+.s-logo {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.s-job {
+  display: grid;
+  line-height: 1.3;
+}
+
+.s-job strong {
+  font-weight: 500;
+}
+
+.s-job span,
+.s-job-stack {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.s-status {
+  font-size: 0.64rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+}
+
+.s-status--new,
+.s-status--approved {
+  background: var(--accent-soft);
+  color: var(--chip-ink);
+}
+
+.s-status--interview {
+  background: var(--btn);
+  color: var(--on-btn);
+}
+
+/* Rules screen */
+.s-rule-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.s-rule-head strong {
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.s-role {
+  font-size: 0.66rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.s-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.s-formula .tok {
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.s-formula .op {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.s-result {
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+}
+
+.s-txns li {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .s-screen {
+    padding: 12px;
+    gap: 7px;
+    font-size: 0.66rem;
+  }
+  .s-job-stack,
+  .s-file-meta {
+    display: none;
+  }
+  .s-jobs li {
+    grid-template-columns: auto 1fr auto;
+    padding: 6px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-word,
+  .s-sources {
+    opacity: 1;
+  }
+}
