@@ -39,4 +39,14 @@ Shared pieces such as the header, icons and reveal effects are in `src/shared.ts
 
 ## Deploy
 
-This is a static site. Import the folder on Vercel or Netlify: the build command is `npm run build` and the output folder is `dist`.
+The site deploys to GitHub Pages on its own: every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist`. It is live at https://shivamkakashi.github.io/Shivam_portfolio/.
+
+Set this up once: on GitHub, open the repo's Settings → Pages, and under "Build and deployment" set Source to "GitHub Actions".
+
+Asset paths are relative (`base: './'` in `vite.config.ts`), so the same build also works on a custom domain, on Vercel or Netlify, or if the repo is renamed to `shivamKakashi.github.io` to serve from the root address.
+
+## Performance
+
+- DM Sans is bundled with the site (`@fontsource-variable/dm-sans`), so no request goes to Google Fonts.
+- Three.js loads only for layouts 1 and 2, after the text has appeared.
+- On a first visit, the site opens in Lite (no 3D) when the device asks for reduced motion or data saving, is on a slow connection, or has 2 GB of memory or less. A layout the visitor picks is remembered and always wins.
