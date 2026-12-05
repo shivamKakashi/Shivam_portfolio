@@ -416,6 +416,16 @@ const columnsRight = [
   [324, 232, 30, 40],
 ]
 
+// Which illustration (below, in order) belongs to which project.
+const artFor: Record<string, number> = {
+  JobTrail: 0,
+  'Electricity Bill Splitter': 1,
+  Kagedex: 2,
+  ChatMasti: 3,
+  TravelGuru: 4,
+  TestBench: 5,
+}
+
 function Art({ kind }: { kind: number }) {
   const id = useId().replace(/:/g, '')
   const motif: ReactNode[] = [
@@ -447,15 +457,25 @@ function Art({ kind }: { kind: number }) {
       </g>
       <polygon className="f-acc s-float s-bolt" points="214,36 178,98 202,98 186,150 236,78 210,78 228,36" style={{ '--d': '-2s' } as CSSProperties} />
     </g>,
-    // eCommerce dashboard: a floating chart card.
-    <g key="dash" className="s-float">
-      <rect className="f-card" x="120" y="62" width="168" height="112" rx="10" transform="rotate(-5 204 118)" />
-      <g transform="rotate(-5 204 118)">
-        {[34, 52, 40, 66, 58, 80].map((h, i) => (
-          <rect key={i} className={i === 5 ? 'f-acc' : i % 2 ? 'f-deep2' : 'f-deep3'} x={136 + i * 18} y={158 - h} width="11" height={h} rx="2" />
-        ))}
-        <circle className="f-deep" cx="262" cy="86" r="12" />
-        <path className="f-acc" d="M262 86 L262 74 A12 12 0 0 1 273 90 Z" />
+    // Kagedex: an open manga volume with a shuriken floating above it.
+    <g key="manga">
+      <g className="s-float">
+        <rect className="f-card" x="118" y="78" width="88" height="104" rx="4" transform="rotate(-6 206 130)" />
+        <rect className="f-card" x="206" y="78" width="88" height="104" rx="4" transform="rotate(6 206 130)" />
+        <g transform="rotate(-6 206 130)">
+          <rect className="f-deep3" x="126" y="86" width="72" height="40" rx="2" />
+          <rect className="f-h2" x="126" y="132" width="34" height="42" rx="2" />
+          <rect className="f-deep2" x="164" y="132" width="34" height="42" rx="2" />
+        </g>
+        <g transform="rotate(6 206 130)">
+          <rect className="f-h2" x="214" y="86" width="34" height="56" rx="2" />
+          <rect className="f-deep" x="252" y="86" width="34" height="56" rx="2" />
+          <rect className="f-deep3" x="214" y="148" width="72" height="26" rx="2" />
+        </g>
+      </g>
+      <g className="s-float" style={{ '--d': '-2s' } as CSSProperties}>
+        <polygon className="f-acc" points="300,26 307,50 330,56 307,62 300,86 293,62 270,56 293,50" />
+        <circle className="f-paper" cx="300" cy="56" r="5" />
       </g>
     </g>,
     // ChatMasti: speech bubbles.
@@ -486,19 +506,29 @@ function Art({ kind }: { kind: number }) {
         </g>
       ))}
     </g>,
-    // CRUD Memory App: a stack of photos.
-    <g key="memory" className="s-float">
-      {[
-        [-12, 150, 74],
-        [6, 176, 70],
-      ].map(([r, x, y], i) => (
-        <g key={i} transform={`rotate(${r} ${x + 34} ${y + 44})`}>
-          <rect className="f-card" x={x} y={y} width="68" height="84" rx="4" />
-          <rect className={i ? 'f-h1' : 'f-h2'} x={x + 6} y={y + 6} width="56" height="54" rx="2" />
-          <polygon className="f-deep3" points={`${x + 6},${y + 60} ${x + 26},${y + 34} ${x + 40},${y + 48} ${x + 50},${y + 38} ${x + 62},${y + 60}`} />
-          <circle className="f-acc" cx={x + 48} cy={y + 20} r="6" />
-        </g>
-      ))}
+    // TestBench: a code editor with passing test results.
+    <g key="tests">
+      <g className="s-float">
+        <rect className="f-deep" x="112" y="58" width="150" height="112" rx="10" />
+        {[
+          [126, 40],
+          [138, 64],
+          [138, 50],
+          [126, 30],
+          [138, 72],
+        ].map(([x, w], i) => (
+          <rect key={i} className={i === 2 ? 'f-acc' : 'f-deep3'} x={x} y={76 + i * 16} width={w} height="5" rx="2.5" />
+        ))}
+      </g>
+      <g className="s-float" style={{ '--d': '-2s' } as CSSProperties}>
+        <rect className="f-card" x="230" y="96" width="92" height="74" rx="8" />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <circle className={i === 2 ? 'f-deep3' : 'f-acc'} cx="246" cy={114 + i * 20} r="6" />
+            <rect className="f-h2" x="258" y={111 + i * 20} width="50" height="5" rx="2.5" />
+          </g>
+        ))}
+      </g>
     </g>,
   ]
   return (
@@ -548,8 +578,14 @@ function OpenTrack() {
         <div className="s-open-row" ref={row}>
           {openSource.map((p, i) => (
             <article key={p.title} className={`s-card ${i <= active ? 'on' : ''}`}>
-              <a className="s-card-art" href={p.demo ?? p.code} target="_blank" rel="noreferrer" aria-label={`${p.title} on GitHub`}>
-                <Art kind={i} />
+              <a
+                className="s-card-art"
+                href={p.demo ?? p.code}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={p.demo ? `${p.title} live demo` : `${p.title} on GitHub`}
+              >
+                <Art kind={artFor[p.title] ?? i} />
               </a>
               <div className="s-rail">
                 <i />
@@ -557,9 +593,11 @@ function OpenTrack() {
               <h3>{p.title}</h3>
               <p>{p.description}</p>
               <div className="s-card-links">
-                <a href={p.code} target="_blank" rel="noreferrer">
-                  Code <Arrow />
-                </a>
+                {p.code && (
+                  <a href={p.code} target="_blank" rel="noreferrer">
+                    Code <Arrow />
+                  </a>
+                )}
                 {p.demo && (
                   <a href={p.demo} target="_blank" rel="noreferrer">
                     Live demo <Arrow />

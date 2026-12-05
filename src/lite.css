@@ -464,12 +464,60 @@
 /* ---------- Open source ---------- */
 .l-repos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 16px;
 }
 
+/* Six columns give rows of one, two and three cards. */
 .l-repos > div {
   display: flex;
+  grid-column: span 2;
+}
+
+.l-repos > .l-repo-half {
+  grid-column: span 3;
+}
+
+/* The lead project spans the whole row, with its text beside its details. */
+.l-repos > .l-repo-lead {
+  grid-column: 1 / -1;
+}
+
+.l-repo-lead .l-repo {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr 1.4fr;
+  grid-template-areas:
+    'num title text'
+    'num stack text'
+    'num links text';
+  column-gap: 32px;
+  padding: 32px;
+  background: linear-gradient(120deg, var(--accent-soft), var(--card) 70%);
+}
+
+.l-repo-lead .l-repo-num {
+  grid-area: num;
+}
+
+.l-repo-lead h3 {
+  grid-area: title;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+}
+
+.l-repo-lead p {
+  grid-area: text;
+  align-self: center;
+  font-size: 0.98rem;
+}
+
+.l-repo-lead .l-repo-stack {
+  grid-area: stack;
+}
+
+.l-repo-lead .l-repo-links {
+  grid-area: links;
+  align-self: end;
 }
 
 .l-repo {
@@ -535,6 +583,14 @@
   .l-repos {
     grid-template-columns: 1fr 1fr;
   }
+  .l-repos > div,
+  .l-repos > .l-repo-half {
+    grid-column: auto;
+  }
+  /* After the full-width lead, an odd card out takes the whole last row. */
+  .l-repos > div:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
   .l-exp {
     grid-template-columns: 1fr;
   }
@@ -587,6 +643,10 @@
   }
   .l-repos {
     grid-template-columns: 1fr;
+  }
+  .l-repo-lead .l-repo {
+    display: flex;
+    padding: 26px;
   }
   .l-timeline {
     padding-left: 36px;

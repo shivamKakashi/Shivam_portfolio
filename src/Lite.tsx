@@ -353,20 +353,27 @@ function OpenSource() {
       </div>
       <div className="l-repos">
         {openSource.map((p, i) => (
-          <div key={p.title} className="fade" style={{ '--d': `${(i % 3) * 0.08}s` } as CSSProperties}>
+          // Rows of one, two, then three: the first project spans the row, the next two share one.
+          <div
+            key={p.title}
+            className={`fade ${i === 0 ? 'l-repo-lead' : i < 3 ? 'l-repo-half' : ''}`}
+            style={{ '--d': `${(i === 0 ? 0 : i < 3 ? i - 1 : i - 3) * 0.08}s` } as CSSProperties}
+          >
             <article className="l-repo">
               <span className="l-repo-num">0{i + 1}</span>
               <h3>
-                <a href={p.code} target="_blank" rel="noreferrer">
+                <a href={p.code ?? p.demo} target="_blank" rel="noreferrer">
                   {p.title}
                 </a>
               </h3>
               <p>{p.description}</p>
               <span className="l-repo-stack">{p.stack.join(' · ')}</span>
               <div className="l-repo-links">
-                <a href={p.code} target="_blank" rel="noreferrer">
-                  Code <Arrow />
-                </a>
+                {p.code && (
+                  <a href={p.code} target="_blank" rel="noreferrer">
+                    Code <Arrow />
+                  </a>
+                )}
                 {p.demo && (
                   <a href={p.demo} target="_blank" rel="noreferrer">
                     Live demo <Arrow />

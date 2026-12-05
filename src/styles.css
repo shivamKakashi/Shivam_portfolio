@@ -1223,11 +1223,16 @@ a:hover .arrow {
   gap: 18px;
   align-items: baseline;
   padding: 14px 4px 22px;
-  transition: padding 0.3s var(--ease);
 }
 
-.repos li > a:first-child:hover {
-  padding-left: 12px;
+/* Slide the row's content with a transform: it moves on hover but never
+   changes the row's size, so nothing around it shifts. */
+.repos li > a:first-child > * {
+  transition: transform 0.3s var(--ease);
+}
+
+.repos li > a:first-child:hover > * {
+  transform: translateX(8px);
 }
 
 .repo-name {

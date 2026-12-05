@@ -291,14 +291,14 @@ function ReposPanel() {
       <ul className="repos">
         {shown.map((r) => (
           <li key={r.title}>
-            <a href={r.code} target="_blank" rel="noreferrer">
+            <a href={r.code ?? r.demo} target="_blank" rel="noreferrer">
               <span className="repo-name">
                 {r.title} <Arrow />
               </span>
               <span className="repo-desc">{r.description}</span>
               <span className="repo-stack">{r.stack.slice(0, 3).join(' · ')}</span>
             </a>
-            {r.demo && (
+            {r.code && r.demo && (
               <a className="repo-demo" href={r.demo} target="_blank" rel="noreferrer">
                 Live demo
               </a>

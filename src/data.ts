@@ -94,8 +94,32 @@ export const featured: Project[] = [
   },
 ]
 
-// Public repositories on GitHub.
+// Public repositories on GitHub. Add `demo` only for a live link that works.
+const pages = (name: string) => `https://${GITHUB_USER.toLowerCase()}.github.io/${name}/`
+
 export const openSource: Project[] = [
+  {
+    title: 'TestBench',
+    description:
+      'A coding test platform for one Wi-Fi network. Up to 10 candidates write C, C++, Java, Python or JavaScript in the browser, every submission runs in a locked-down Docker sandbox and is graded against hidden tests, and the admin watches each candidate live. An MCP server lets an AI assistant write and verify new questions.',
+    stack: ['React', 'Node.js', 'Express', 'Socket.IO', 'Docker', 'MCP'],
+    code: repo('TestBench'),
+  },
+  {
+    title: 'Kagedex',
+    description:
+      'A shadow index of anime and manga. Keep a vault of what you watch with progress and stats, read manga with saved progress, and share a public profile card. A React and Redux app on an API gateway with auth, portfolio and manga microservices over MongoDB, with data from AniList and MangaDex. Members only.',
+    stack: ['React', 'Redux Toolkit', 'Node.js', 'Microservices', 'MongoDB', 'GraphQL'],
+    demo: 'https://kagedex.vercel.app/',
+  },
+  {
+    title: 'Electricity Bill Splitter',
+    description:
+      'Upload a UPPCL or MVVNL electricity bill, enter each floor’s meter units, and see who pays what. An Express API on Netlify Functions reads the PDF with Gemini, Groq or Claude and stores bills in MongoDB.',
+    stack: ['React', 'Express', 'MongoDB', 'Gemini', 'Claude'],
+    code: repo('electricity-bill-splitter'),
+    demo: 'https://electricity-bill-splitter.netlify.app/',
+  },
   {
     title: 'JobTrail',
     description: 'A job application tracker with routed pages, Redux Toolkit state and Zod-validated forms.',
@@ -103,36 +127,17 @@ export const openSource: Project[] = [
     code: repo('JobTrail'),
   },
   {
-    title: 'Electricity Bill Splitter',
-    description:
-      'Upload an electricity bill PDF. The Express backend reads it with pdf-parse and an LLM and saves the result to MongoDB, and the React app splits the bill.',
-    stack: ['React', 'Express', 'MongoDB', 'LLM'],
-    code: repo('electricity-bill-splitter'),
-  },
-  {
-    title: 'eCommerce Dashboard',
-    description: 'A responsive analytics dashboard with Chart.js charts, data tables and a dark mode toggle.',
-    stack: ['React', 'Material UI', 'Chart.js'],
-    code: repo('juspay-dashboard'),
-    demo: `https://${GITHUB_USER.toLowerCase()}.github.io/juspay-dashboard/`,
-  },
-  {
     title: 'ChatMasti',
     description: 'Real-time chat with Firebase authentication and Firestore-backed messages.',
     stack: ['React', 'Firebase'],
     code: repo('ChatMasti'),
+    demo: pages('ChatMasti'),
   },
   {
     title: 'TravelGuru',
     description: 'A travel advisor that shows places, restaurants and hotels on a Google Map for the area you are viewing.',
     stack: ['React', 'Google Maps', 'REST'],
     code: repo('travelGuru'),
-  },
-  {
-    title: 'CRUD Memory App',
-    description: 'A full-stack app for creating, editing and deleting memory posts.',
-    stack: ['JavaScript', 'Node.js'],
-    code: repo('CRUD-Memory-App'),
   },
 ]
 
