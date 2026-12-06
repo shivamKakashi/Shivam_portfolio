@@ -66,7 +66,13 @@ export default function Showcase({ variant }: { variant: 'classic' | 'story' | '
               <span className="sc-num">0{i + 1}</span>
               <b>
                 {d.title}
-                {!isLive(d) && <small className="sc-tag">Screens</small>}
+                {/* The space lets the tag wrap to its own line on a narrow card. */}
+                {!isLive(d) && (
+                  <>
+                    {' '}
+                    <small className="sc-tag">Screens</small>
+                  </>
+                )}
               </b>
               <span className="sc-blurb">{d.blurb}</span>
             </button>

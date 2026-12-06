@@ -1,0 +1,135 @@
+%-----------------------------------------------------------------------
+% Shivam Rai, résumé. One page, ATS-friendly (real text in a single column,
+% no images). Compiles with pdflatex on Overleaf or locally:
+%   pdflatex shivam-rai-resume.tex
+% The facts match src/data.ts in the portfolio.
+%-----------------------------------------------------------------------
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=0.6in,top=0.5in,bottom=0.5in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+
+% The portfolio's forest green.
+\definecolor{accent}{HTML}{2F6249}
+\definecolor{muted}{HTML}{5F766B}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\linespread{1.04}
+
+% Section headings: small capitals in green, with a thin rule.
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0em}{}[\vspace{-6pt}{\color{accent!60}\rule{\linewidth}{0.6pt}}]
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.5pt,topsep=3pt,parsep=0pt,label={\color{accent}\textbullet}}
+
+% \role{Title}{Dates}{Company}{Location}
+\newcommand{\role}[4]{%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1} & {\color{muted}#2} \\
+    {\color{accent}#3} & {\color{muted}\small #4} \\
+  \end{tabularx}\vspace{-2pt}}
+
+% \project{Name}{Stack}{Links}
+\newcommand{\project}[3]{%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1}\;{\color{muted}\small| #2} & {\small #3} \\
+  \end{tabularx}\vspace{-3pt}}
+
+\newcommand{\link}[2]{\href{#1}{\color{accent}#2}}
+
+\begin{document}
+
+%------------------------------ Header ---------------------------------
+\begin{center}
+  {\Huge\bfseries Shivam Rai}\\[3pt]
+  {\large\color{accent} Full-Stack Developer}\\[5pt]
+  \small
+  \faMapMarker*\ Lucknow, India \quad
+  \faEnvelope\ \href{mailto:shivamraiash2@gmail.com}{shivamraiash2@gmail.com} \quad
+  \faGithub\ \link{https://github.com/shivamKakashi}{github.com/shivamKakashi} \quad
+  \faGlobe\ \link{https://shivamkakashi.github.io/Shivam_portfolio/}{shivamkakashi.github.io/Shivam\_portfolio}
+  % Add LinkedIn when you have the URL:
+  % \quad \faLinkedin\ \link{https://linkedin.com/in/YOUR-ID}{linkedin.com/in/YOUR-ID}
+\end{center}
+\vspace{-4pt}
+
+%------------------------------ Summary --------------------------------
+\section*{Summary}
+Full-stack developer with 2.5+ years of product engineering. I build web applications end to end:
+React interfaces, Node.js and Express APIs, PostgreSQL and MongoDB data models, and AI features
+such as retrieval-augmented chat over documents. I currently mentor developers in full-stack
+development and GenAI.
+
+%------------------------------ Experience -----------------------------
+\section*{Experience}
+
+\role{Software Developer Mentor}{Jul 2026 -- Present}{HI Labs}{Lucknow, India}
+\begin{itemize}
+  \item Design and teach a full-stack curriculum: MERN, PostgreSQL, REST API design, authentication, testing, deployment and GenAI.
+  \item Run structured internship programmes that prepare students for placements.
+  \item Lead the build of a hiring platform, designed contract-first with full API specifications, DBML schemas and 21-day sprint plans.
+  \item Built a full-stack RAG chatbot that answers questions over PDFs, with answers streamed back over server-sent events.
+  \item Write interview question banks and evaluation rubrics.
+\end{itemize}
+\vspace{4pt}
+
+\role{Member of Technical Staff 3}{Sep 2022 -- Sep 2024}{Nineleaps}{India}
+\begin{itemize}
+  \item Led frontend development of a transaction management product in \textbf{Angular}, including a dynamic formula builder, with lazy loading and code splitting.
+  \item Implemented role-based access control across the application.
+  \item Built an engineering analytics dashboard on the Jira and SonarQube APIs.
+  \item Delivered a \textbf{30\%} rise in user satisfaction, \textbf{25\%} better transaction accuracy and \textbf{20\%} faster processing.
+\end{itemize}
+
+%------------------------------ Projects -------------------------------
+\section*{Projects}
+
+\project{AI PDF Chatbot}{Python, Flask, scikit-learn, Gemini API, SSE}{HI Labs}
+Upload a PDF and ask questions about it. Text is chunked, ranked with TF-IDF and cosine similarity, and the best passages are sent to Gemini; answers stream back with their sources.
+\vspace{5pt}
+
+\project{TestBench}{React, Node.js, Express, Socket.IO, Docker, MCP}{\link{https://github.com/shivamKakashi/TestBench}{Code}}
+A coding test platform for one Wi-Fi network. Up to 10 candidates write C, C++, Java, Python or JavaScript in the browser; each submission runs in a locked-down Docker sandbox and is graded against hidden tests while the admin watches live. An MCP server lets an AI assistant write and verify new questions.
+\vspace{5pt}
+
+\project{Kagedex}{React, Redux Toolkit, Node.js, Microservices, MongoDB, GraphQL}{\link{https://kagedex.vercel.app/}{Live}}
+An anime and manga tracker: a vault with watch progress and stats, a manga reader with saved progress, and public profile cards. An API gateway in front of auth, portfolio and manga microservices, with data from AniList and MangaDex.
+\vspace{5pt}
+
+\project{SplitWatt}{React, Express, MongoDB, Gemini, Claude}{\link{https://electricity-bill-splitter.netlify.app/}{Live} \;·\; \link{https://github.com/shivamKakashi/electricity-bill-splitter}{Code}}
+Splits one electricity bill fairly between tenants floor by floor. Reads the uploaded bill PDF with an LLM, splits taxes by the rooms in use and gives each tenant a private link to their share. Express API on Netlify Functions.
+\vspace{5pt}
+
+\project{TravelGuru}{React, Material UI, Google Maps, Cloudflare Workers}{\link{https://shivamkakashi.github.io/travelGuru/}{Live} \;·\; \link{https://github.com/shivamKakashi/travelGuru}{Code}}
+Shows the top-rated restaurants, hotels and attractions in the map view with real TripAdvisor ratings; the API key stays on a Cloudflare Worker proxy.
+
+%------------------------------ Skills ---------------------------------
+\section*{Skills}
+\begin{tabularx}{\linewidth}{@{}l@{\hspace{10pt}}X@{}}
+  \textbf{Frontend}  & React, TypeScript, JavaScript, Redux, Angular, NgRx, HTML, CSS \\
+  \textbf{Backend}   & Node.js, Express, REST APIs, Python, Flask \\
+  \textbf{Data \& AI} & PostgreSQL, MongoDB, RAG, scikit-learn, Gemini API \\
+  \textbf{Tooling}   & Git, Docker, Postman, Swagger, SonarQube, Vercel, Netlify, Firebase \\
+\end{tabularx}
+
+%------------------------------ Education & Awards --------------------
+\section*{Education \& Awards}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+  \textbf{B.Tech, Electrical Engineering} -- Babasaheb Bhimrao Ambedkar University, Lucknow & {\color{muted}2022} \\[2pt]
+  \textbf{Rising Star Award} -- Nineleaps & {\color{muted}2022} \\[2pt]
+  \textbf{Certificate of Appreciation} -- Nineleaps & {\color{muted}2024} \\
+\end{tabularx}
+
+\end{document}

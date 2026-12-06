@@ -109,7 +109,7 @@ function About() {
           <p className="about-body fade">{profile.intro}</p>
           <ul className="about-facts fade">
             <li>
-              <strong>2+ yrs</strong> product engineering
+              <strong>2.5+ yrs</strong> product engineering
             </li>
             <li>
               <strong>{experience.length}</strong> companies

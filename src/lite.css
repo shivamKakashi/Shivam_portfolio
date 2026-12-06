@@ -621,25 +621,57 @@
   .l-stats strong {
     font-size: 1.9rem;
   }
+  /* Sticks under the nav. A card taller than the space left sticks higher up instead,
+     so its preview at the bottom stays in view. */
   .l-card {
-    top: calc(84px + var(--i) * 14px);
+    top: min(calc(84px + var(--i) * 14px), calc(100svh - var(--h, 0px) - 12px));
     min-height: 0;
-    padding: 24px 20px;
-    gap: 22px;
+    padding: 20px 18px;
+    gap: 16px;
+  }
+  .l-card-num {
+    display: none;
+  }
+  .l-card-note {
+    margin-top: 0;
+  }
+  .l-card h3 {
+    margin: 6px 0 10px;
+    font-size: 1.7rem;
+  }
+  .l-card .chips {
+    gap: 6px;
+  }
+  .l-card .chips li {
+    padding: 4px 10px;
+    font-size: 0.74rem;
   }
   .l-card-copy > p:not(.l-card-note) {
-    margin-bottom: 16px;
-    font-size: 0.9rem;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   .l-card-note {
     margin-top: 14px;
   }
+  /* Phones: the window grows to fit its tallest screen instead of clipping it.
+     The screens share one grid cell, so they still cross-fade in place. */
   .l-browser {
-    aspect-ratio: 4 / 3.2;
+    aspect-ratio: auto;
+  }
+  .l-browser .s-screens {
+    display: grid;
+  }
+  .l-browser .s-screen {
+    position: relative;
+    grid-area: 1 / 1;
+    inset: auto;
+    padding: 14px;
+    gap: 8px;
+    font-size: 0.7rem;
   }
   .l-repos {
     grid-template-columns: 1fr;

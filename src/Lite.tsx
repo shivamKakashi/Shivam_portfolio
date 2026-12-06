@@ -172,7 +172,7 @@ function Count({ to, suffix = '' }: { to: number; suffix?: string }) {
     let raf = 0
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / 900)
-      setV(Math.round(to * (1 - Math.pow(1 - t, 3))))
+      setV(to * (1 - Math.pow(1 - t, 3)))
       if (t < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -180,7 +180,7 @@ function Count({ to, suffix = '' }: { to: number; suffix?: string }) {
   }, [seen, to])
   return (
     <strong ref={ref}>
-      {v}
+      {v.toFixed(Number.isInteger(to) ? 0 : 1)}
       {suffix}
     </strong>
   )
@@ -190,7 +190,7 @@ function About() {
   const words = profile.intro.split(' ')
   const ref = useScrollProgress<HTMLElement>()
   const stats = [
-    { n: 2, suffix: '+', label: 'years of product engineering' },
+    { n: 2.5, suffix: '+', label: 'years of product engineering' },
     { n: experience.length, label: 'companies' },
     { n: openSource.length, label: 'open-source projects' },
     { n: awards.length, label: 'awards' },
@@ -224,6 +224,14 @@ function About() {
 function WorkCard({ i }: { i: number }) {
   const p = featured[i]
   const [ref, seen] = useSeen<HTMLElement>(0.35)
+  // The card's height, so CSS can pin a card taller than the screen by its bottom edge.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => el.style.setProperty('--h', `${el.offsetHeight}px`))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
   return (
     <article ref={ref} className={`l-card l-tone-${i}`} style={{ '--i': i } as CSSProperties}>
       <div className="l-card-copy">

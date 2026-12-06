@@ -1038,34 +1038,66 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .s-work-title {
-    top: 88px;
-    font-size: 2.2rem;
+  /* Phones stack the panel instead of layering it: title, window, caption, footer.
+     The window takes whatever height is left, so nothing overlaps on a short screen. */
+  .s-work-card {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding: 84px 20px 18px;
   }
-  .s-device {
-    width: 88vw;
-    aspect-ratio: 4 / 3.5;
-    transform: rotateY(calc(8deg - var(--p) * 16deg)) rotateX(5deg);
+  .s-work-title {
+    position: relative;
+    grid-area: 1 / 1;
+    left: auto;
+    top: auto;
+    font-size: 2.1rem;
   }
   .s-stage {
-    place-items: start center;
-    padding-top: 190px;
+    position: relative;
+    grid-area: 2 / 1;
+    inset: auto;
+    padding: 18px 0;
+    place-items: center;
+    container-type: size;
   }
+  .s-device {
+    /* As wide as the column, unless the height left over is the tighter limit. */
+    width: min(100cqw, 100cqh * 4 / 3.4);
+    aspect-ratio: 4 / 3.4;
+    transform: rotateY(calc(8deg - var(--p) * 16deg)) rotateX(5deg);
+  }
+  .s-device .s-screen {
+    padding: 14px 16px;
+    gap: 8px;
+    font-size: 0.7rem;
+  }
+  /* The three captions share one grid cell and cross-fade. */
   .s-caption,
   .s-caption.left,
   .s-caption.right {
-    left: 20px;
-    right: 20px;
-    bottom: 60px;
+    position: relative;
+    grid-area: 3 / 1;
+    inset: auto;
     width: auto;
   }
   .s-caption h3 {
+    margin: 6px 0;
     font-size: 1.3rem;
+  }
+  .s-caption > p:not(.s-caption-note) {
+    font-size: 0.88rem;
+  }
+  .s-caption ul {
+    margin-top: 12px;
   }
   .s-work-foot > span:first-child {
     display: none;
   }
   .s-work-foot {
+    position: relative;
+    grid-area: 4 / 1;
+    inset: auto;
+    margin-top: 14px;
     justify-content: flex-end;
   }
   .s-open-head {

@@ -146,7 +146,7 @@ export function Header({
   return (
     <header className={`nav ${solid ? 'nav--solid' : overDark ? 'nav--light' : ''}`}>
       <a href="#top" className="brand">
-        <Mark /> shivam
+        <Mark /> <span className="brand-name">shivam</span>
       </a>
       <nav className="nav-links">
         {links.map((n) => (

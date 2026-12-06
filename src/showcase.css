@@ -52,7 +52,9 @@
 }
 
 .sc-tag {
-  margin-left: 8px;
+  display: inline-block;
+  margin-left: 4px;
+  white-space: nowrap;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 0.68rem;

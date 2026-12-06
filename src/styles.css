@@ -1487,13 +1487,27 @@ details[open] .plus::after {
   .nav {
     top: 18px;
     width: calc(100% - 28px);
-    padding-left: 16px;
+    padding: 6px 6px 6px 14px;
+    gap: 16px;
   }
   .nav-links {
     display: none;
   }
   .nav-end {
-    gap: 8px;
+    gap: 6px;
+  }
+  /* Smaller pickers so the name keeps clear space beside them. */
+  .layouts button {
+    width: 26px;
+    height: 24px;
+  }
+  .themes {
+    gap: 4px;
+    padding: 4px;
+  }
+  .swatch {
+    width: 20px;
+    height: 20px;
   }
   .nav-end .pill {
     padding: 9px 14px;
@@ -1502,7 +1516,9 @@ details[open] .plus::after {
     display: none;
   }
   .brand {
-    font-size: 1.1rem;
+    flex: none;
+    gap: 6px;
+    font-size: 1.05rem;
   }
   .frame {
     margin: 8px;
@@ -1606,5 +1622,12 @@ details[open] .plus::after {
   .fade {
     transform: none;
     opacity: 1;
+  }
+}
+
+/* Very narrow phones: the logo mark alone, so the pickers still fit. */
+@media (max-width: 350px) {
+  .brand-name {
+    display: none;
   }
 }

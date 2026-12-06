@@ -13,7 +13,7 @@ export const profile = {
   // Add your LinkedIn URL here and a link appears in the header and footer.
   linkedin: '',
   intro:
-    'I build web applications end to end: React interfaces, Node.js and Express APIs, PostgreSQL and MongoDB data models, and AI features such as retrieval-augmented chat over documents. I have 2+ years of product engineering behind me.',
+    'I build web applications end to end: React interfaces, Node.js and Express APIs, PostgreSQL and MongoDB data models, and AI features such as retrieval-augmented chat over documents. I have 2.5+ years of product engineering behind me.',
 }
 
 export type Job = {
