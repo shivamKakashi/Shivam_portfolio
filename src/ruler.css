@@ -1,0 +1,286 @@
+/* The ruler down the right edge (ScrollRuler.tsx). Shown on screens 1100px and wider. */
+
+:root {
+  --ruler-w: 56px;
+}
+
+.ruler,
+.ru-titles,
+.ru-hold {
+  display: none;
+}
+
+.ru-measure {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (min-width: 1100px) {
+  /* Make room so the ruler never covers the page. The fixed header is
+     centred on the viewport, so it moves over by half the ruler's width. */
+  .has-ruler body {
+    padding-right: var(--ruler-w);
+  }
+  /* The ruler shows where you are, so the browser's scrollbar is hidden. Wheel,
+     keyboard and touch scrolling all still work. */
+  .has-ruler {
+    scrollbar-width: none;
+  }
+  .has-ruler::-webkit-scrollbar {
+    display: none;
+  }
+  /* The hero's GitHub card moves left to leave room for the list of sections. */
+  .has-ruler .hero-card,
+  .has-ruler .l-now {
+    right: 180px;
+  }
+  .has-ruler .nav {
+    left: calc(50% - var(--ruler-w) / 2);
+    width: min(1320px, calc(100% - 48px - var(--ruler-w)));
+  }
+
+  .ruler {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 30;
+    display: block;
+    width: var(--ruler-w);
+    overflow: hidden;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    border-left: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* The ticks move with the page: the track is as tall as the document. */
+.ru-track {
+  position: absolute;
+  inset: 0 0 auto 0;
+  will-change: transform;
+}
+
+.ruler.is-tween .ru-track {
+  transition: transform 0.6s var(--ease), height 0.6s var(--ease);
+}
+
+.ruler.is-over {
+  cursor: crosshair;
+}
+
+.ru-tick {
+  position: absolute;
+  right: 0;
+  width: 8px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+
+.ru-major {
+  width: 16px;
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.ru-major b {
+  position: absolute;
+  right: 21px;
+  top: -0.6em;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+
+/* The marker: a glowing line and the percentage, where the page's current tick is. */
+.ru-marker {
+  position: absolute;
+  inset: 0 0 auto 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.ru-line {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--deep-2);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--deep-3) 90%, transparent);
+}
+
+.ru-digits {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  display: flex;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--deep-2);
+}
+
+.ru-col {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.ru-col > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s var(--ease);
+}
+
+.ru-col i {
+  font-style: normal;
+  height: 1em;
+}
+
+.ru-pct {
+  margin-left: 1px;
+}
+
+/* The overview: the box over the part of the page on screen, and a line under the pointer. */
+.ru-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+.ruler.is-over .ru-window {
+  opacity: 1;
+}
+
+.ruler.is-tween .ru-marker {
+  transition: transform 0.6s var(--ease);
+}
+
+.ru-cursor {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.ru-cursor b {
+  position: absolute;
+  left: 4px;
+  top: -13px;
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* The titles. Every letter is placed on its own, so a title can fly from the list to the
+   ruler and back. The halo keeps the letters readable over the page. */
+.ru-titles .ru-glyph,
+.ru-measure span {
+  font-family: var(--font);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: pre;
+}
+
+@media (min-width: 1100px) {
+  .ru-titles {
+    position: fixed;
+    inset: 0;
+    z-index: 31;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ru-hold {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: var(--ruler-w);
+    z-index: 30;
+    display: block;
+    width: 300px;
+    pointer-events: none;
+  }
+
+  .ru-hold.on {
+    pointer-events: auto;
+  }
+}
+
+.ru-glyph {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+  text-shadow:
+    0 0 4px var(--paper),
+    0 0 10px var(--paper);
+  will-change: transform;
+  transition: color 0.3s var(--ease);
+}
+
+/* Letters ease only while their title changes place. The rest of the time a title standing
+   in the ruler follows the scroll exactly. */
+.ru-word.is-moving .ru-glyph {
+  transition:
+    transform 0.6s var(--ease),
+    color 0.3s var(--ease);
+}
+
+.ru-word.is-now .ru-glyph,
+.ru-word.is-up .ru-glyph,
+.ru-word.is-over .ru-glyph {
+  color: var(--ink);
+}
+
+.ru-glyph.dark {
+  color: color-mix(in srgb, var(--on-deep) 55%, transparent);
+  text-shadow: none;
+}
+
+.ru-word.is-now .ru-glyph.dark,
+.ru-word.is-over .ru-glyph.dark {
+  color: var(--on-deep);
+}
+
+.ru-hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ru-hit:focus-visible {
+  outline: 2px solid var(--deep-2);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ru-titles div:has(.ru-hit:hover) .ru-glyph {
+  color: var(--deep-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ru-col > span,
+  .ru-glyph,
+  .ru-hit,
+  .ruler.is-tween .ru-track,
+  .ruler.is-tween .ru-marker {
+    transition: none;
+  }
+}

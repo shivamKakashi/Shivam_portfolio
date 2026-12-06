@@ -5,6 +5,7 @@ import type { Theme } from './themes'
 import type { SceneHandle } from './scene'
 import { Arrow, GitHubIcon, Header, Mark, Reveal, type HeaderProps } from './shared'
 import { useInView, useScrollProgress } from './hooks'
+import Showcase from './Showcase'
 
 const nav = [
   { id: 'about', label: 'About' },
@@ -443,6 +444,7 @@ export default function Classic(props: HeaderProps) {
         <About />
         <Work />
         <Bento />
+        <Showcase variant="classic" />
         <Statement />
         <Faq />
         <Cta />

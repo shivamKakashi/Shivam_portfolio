@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { THEME_KEY, initialTheme, type Theme } from './themes'
 import { LAYOUT_KEY, initialLayout, type LayoutId } from './layouts'
 import Classic from './Classic'
+import ScrollRuler from './ScrollRuler'
 
 // Layouts 2 and 3 are only downloaded when someone picks them.
 const Story = lazy(() => import('./Story'))
@@ -41,8 +42,15 @@ export default function App() {
   }
 
   const props = { theme, onTheme: changeTheme, layout, onLayout: changeLayout }
-  if (layout === 'classic') return <Classic {...props} />
+  // The ruler is keyed by layout so it measures the new page's sections after a switch.
   return (
-    <Suspense fallback={<div className="layout-loading" />}>{layout === 'story' ? <Story {...props} /> : <Lite {...props} />}</Suspense>
+    <>
+      {layout === 'classic' ? (
+        <Classic {...props} />
+      ) : (
+        <Suspense fallback={<div className="layout-loading" />}>{layout === 'story' ? <Story {...props} /> : <Lite {...props} />}</Suspense>
+      )}
+      <ScrollRuler key={layout} />
+    </>
   )
 }

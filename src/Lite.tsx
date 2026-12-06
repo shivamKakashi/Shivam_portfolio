@@ -8,6 +8,7 @@ import { useInView, useScrollProgress } from './hooks'
 import { Browser } from './screens'
 import { Cta, Faq, Footer } from './Classic'
 import './lite.css'
+import Showcase from './Showcase'
 
 const nav = [
   { id: 'about', label: 'About' },
@@ -400,6 +401,7 @@ export default function Lite(props: HeaderProps) {
         <Experience />
         <Toolkit />
         <OpenSource />
+        <Showcase variant="lite" />
         <Faq />
         <Cta />
       </main>

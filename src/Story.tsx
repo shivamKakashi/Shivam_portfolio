@@ -9,6 +9,7 @@ import { Arrow, GitHubIcon, Header, Mark, Reveal, type HeaderProps } from './sha
 import { useInView, useScrollProgress } from './hooks'
 import { Browser } from './screens'
 import './story.css'
+import Showcase from './Showcase'
 
 const nav = [
   { id: 'why', label: 'Why me' },
@@ -419,7 +420,7 @@ const columnsRight = [
 // Which illustration (below, in order) belongs to which project.
 const artFor: Record<string, number> = {
   JobTrail: 0,
-  'Electricity Bill Splitter': 1,
+  SplitWatt: 1,
   Kagedex: 2,
   ChatMasti: 3,
   TravelGuru: 4,
@@ -738,6 +739,7 @@ export default function Story(props: HeaderProps) {
         <Approach />
         <WorkTrack />
         <OpenTrack />
+        <Showcase variant="story" />
         <Know />
         <Close />
       </main>
