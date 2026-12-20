@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { awards, education, experience, featured, openSource, profile, skills } from './data'
 import { Arrow, GitHubIcon, Header, Reveal, type HeaderProps } from './shared'
-import { useInView, useScrollProgress } from './hooks'
+import { onScrollFrame, requestScrollFrame, useInView, useScrollProgress } from './hooks'
 import { Browser } from './screens'
 import { Cta, Faq, Footer } from './Classic'
 import './lite.css'
@@ -47,23 +47,17 @@ function useFill<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const r = el.getBoundingClientRect()
-      el.style.setProperty('--fill', clamp01((window.innerHeight * 0.65 - r.top) / r.height).toFixed(3))
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      cancelAnimationFrame(frame)
-    }
+    let fill = ''
+    let last = ''
+    return onScrollFrame({
+      read() {
+        const r = el.getBoundingClientRect()
+        fill = clamp01((window.innerHeight * 0.65 - r.top) / r.height).toFixed(3)
+      },
+      write() {
+        if (fill !== last) el.style.setProperty('--fill', (last = fill))
+      },
+    })
   }, [])
   return ref
 }
@@ -83,33 +77,34 @@ function Hero() {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    let frame = 0
-    let mx = 0
-    let my = 0
+    let p = ''
+    let last = ''
+    let pointer: { x: number; y: number } | null = null
+    let glowAt = ''
     // Scroll: the hero shrinks a little and its text drifts up and fades.
-    const update = () => {
-      frame = 0
-      el.style.setProperty('--p', clamp01(window.scrollY / el.offsetHeight).toFixed(3))
-      if (glow.current) glow.current.style.transform = `translate3d(${mx}px, ${my}px, 0)`
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
+    const stop = onScrollFrame({
+      read() {
+        p = clamp01(window.scrollY / el.offsetHeight).toFixed(3)
+        if (!pointer) return
+        const r = el.getBoundingClientRect()
+        glowAt = `translate3d(${pointer.x - r.left}px, ${pointer.y - r.top}px, 0)`
+      },
+      write() {
+        if (p !== last) el.style.setProperty('--p', (last = p))
+        if (pointer && glow.current) glow.current.style.transform = glowAt
+        pointer = null
+      },
+    })
     // Pointer: a soft light follows the mouse. Phones and tablets skip this.
     const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      mx = e.clientX - r.left
-      my = e.clientY - r.top
-      onScroll()
+      pointer = { x: e.clientX, y: e.clientY }
+      requestScrollFrame()
     }
     const fine = window.matchMedia('(pointer: fine)').matches
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
     if (fine) el.addEventListener('pointermove', onMove)
     return () => {
-      window.removeEventListener('scroll', onScroll)
+      stop()
       el.removeEventListener('pointermove', onMove)
-      cancelAnimationFrame(frame)
     }
   }, [])
 

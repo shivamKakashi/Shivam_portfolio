@@ -51,9 +51,8 @@
     overflow: hidden;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     color: var(--ink);
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
     border-left: 1px solid var(--line);
-    backdrop-filter: blur(8px);
   }
 }
 
@@ -146,6 +145,7 @@
 /* The overview: the box over the part of the page on screen, and a line under the pointer. */
 .ru-window {
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
@@ -226,13 +226,14 @@
   text-shadow:
     0 0 4px var(--paper),
     0 0 10px var(--paper);
-  will-change: transform;
   transition: color 0.3s var(--ease);
 }
 
 /* Letters ease only while their title changes place. The rest of the time a title standing
    in the ruler follows the scroll exactly. */
+/* Only letters in flight get their own GPU layer: one for every letter would be about 100. */
 .ru-word.is-moving .ru-glyph {
+  will-change: transform;
   transition:
     transform 0.6s var(--ease),
     color 0.3s var(--ease);

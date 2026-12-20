@@ -3,6 +3,7 @@ import { THEME_KEY, initialTheme, type Theme } from './themes'
 import { LAYOUT_KEY, initialLayout, type LayoutId } from './layouts'
 import Classic from './Classic'
 import ScrollRuler from './ScrollRuler'
+import { useMediaQuery } from './hooks'
 
 // Layouts 2 and 3 are only downloaded when someone picks them.
 const Story = lazy(() => import('./Story'))
@@ -19,6 +20,8 @@ function save(key: string, value: string) {
 export default function App() {
   const [theme, setTheme] = useState(initialTheme)
   const [layout, setLayout] = useState(initialLayout)
+  // Same width as ruler.css. Smaller screens never see the ruler, so they skip its work too.
+  const wide = useMediaQuery('(min-width: 1100px)')
 
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.themeColor)
@@ -50,7 +53,7 @@ export default function App() {
       ) : (
         <Suspense fallback={<div className="layout-loading" />}>{layout === 'story' ? <Story {...props} /> : <Lite {...props} />}</Suspense>
       )}
-      <ScrollRuler key={layout} />
+      {wide && <ScrollRuler key={layout} />}
     </>
   )
 }

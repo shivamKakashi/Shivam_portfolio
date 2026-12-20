@@ -4,7 +4,7 @@ import { awards, education, experience, faq, featured, openSource, profile, skil
 import type { Theme } from './themes'
 import type { SceneHandle } from './scene'
 import { Arrow, GitHubIcon, Header, Mark, Reveal, type HeaderProps } from './shared'
-import { useInView, useScrollProgress } from './hooks'
+import { heroTextShown, useInView, useScrollProgress } from './hooks'
 import Showcase from './Showcase'
 
 const nav = [
@@ -20,10 +20,16 @@ function Hero({ theme }: { theme: Theme }) {
 
   useEffect(() => {
     let cancelled = false
-    // Load Three.js after first paint so the text appears immediately.
-    import('./scene').then(({ mountScene }) => {
+    // Load Three.js after the hero text is showing.
+    const hero = canvas.current?.parentElement
+    if (!hero) return
+    const load = async () => {
+      await heroTextShown(hero)
+      if (cancelled) return
+      const { mountScene } = await import('./scene')
       if (!cancelled && canvas.current) sceneRef.current = mountScene(canvas.current, themeRef.current.scene)
-    })
+    }
+    void load()
     return () => {
       cancelled = true
       sceneRef.current?.dispose()

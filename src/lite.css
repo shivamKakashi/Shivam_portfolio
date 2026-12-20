@@ -234,6 +234,14 @@
   box-shadow: 0 -12px 40px -26px rgb(0 0 0 / 0.4);
 }
 
+/* Only the card itself uses the scroll progress. Holding it still for what is inside means
+   the browser does not restyle every element of the previews on each scroll frame. */
+.l-card > *,
+.l-hero-inner > * {
+  --p: 0;
+  --past: 0;
+}
+
 .l-tone-0 {
   background: radial-gradient(120% 100% at 100% 100%, var(--deep-2), var(--deep) 70%);
   color: var(--on-deep);

@@ -6,7 +6,7 @@ import { awards, education, experience, featured, openSource, profile, skills } 
 import type { Theme } from './themes'
 import type { SceneHandle } from './scene'
 import { Arrow, GitHubIcon, Header, Mark, Reveal, type HeaderProps } from './shared'
-import { useInView, useScrollProgress } from './hooks'
+import { heroTextShown, useInView, useScrollProgress } from './hooks'
 import { Browser } from './screens'
 import './story.css'
 import Showcase from './Showcase'
@@ -31,9 +31,15 @@ function Hero({ theme }: { theme: Theme }) {
 
   useEffect(() => {
     let cancelled = false
-    import('./scene').then(({ mountScene }) => {
+    const hero = canvas.current?.parentElement
+    if (!hero) return
+    const load = async () => {
+      await heroTextShown(hero)
+      if (cancelled) return
+      const { mountScene } = await import('./scene')
       if (!cancelled && canvas.current) sceneRef.current = mountScene(canvas.current, themeRef.current.deepScene, 'canyon')
-    })
+    }
+    void load()
     return () => {
       cancelled = true
       sceneRef.current?.dispose()
@@ -559,13 +565,29 @@ function OpenTrack() {
   const row = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const n = openSource.length
-  const ref = useScrollProgress<HTMLElement>((p, el) => {
-    const r = row.current
-    if (!r) return
-    const max = Math.max(0, r.scrollWidth - el.clientWidth)
-    r.style.transform = `translate3d(${(-p * max).toFixed(1)}px, 0, 0)`
+  // How far the row can slide: measured when sizes change, not on every scroll frame.
+  const slide = useRef({ p: 0, max: 0 })
+  const place = () => {
+    const { p, max } = slide.current
+    if (row.current) row.current.style.transform = `translate3d(${(-p * max).toFixed(1)}px, 0, 0)`
+  }
+  const ref = useScrollProgress<HTMLElement>((p) => {
+    slide.current.p = p
+    place()
     setActive(Math.min(n - 1, Math.round(p * (n - 1))))
   })
+  useEffect(() => {
+    const r = row.current
+    const el = ref.current
+    if (!r || !el) return
+    const ro = new ResizeObserver(() => {
+      slide.current.max = Math.max(0, r.scrollWidth - el.clientWidth)
+      place()
+    })
+    ro.observe(r)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
 
   return (
     <section id="open" className="s-open" ref={ref}>

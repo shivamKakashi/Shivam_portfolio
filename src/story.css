@@ -71,7 +71,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  animation: canvas-in 1.6s var(--ease) both;
+  opacity: 0;
 }
 
 .s-hero-dome {
@@ -530,6 +530,14 @@
     0 50px 90px -30px rgb(0 0 0 / 0.55),
     0 0 0 6px color-mix(in srgb, var(--on-deep) 14%, transparent);
   transform: rotateY(calc(14deg - var(--p) * 28deg)) rotateX(7deg) rotateZ(calc(-2deg + var(--p) * 4deg));
+}
+
+/* Only the device itself tilts with the scroll progress. Holding it still for the rest
+   means those elements are not restyled on each scroll frame. */
+.s-device > *,
+.s-caption > *,
+.s-work-foot > * {
+  --p: 0;
 }
 
 /* Captions beside the device */

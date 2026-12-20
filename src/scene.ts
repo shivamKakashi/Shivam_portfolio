@@ -16,7 +16,8 @@ export function mountScene(canvas: HTMLCanvasElement, initial: ScenePalette, vie
   const small = window.innerWidth < 760
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  // Soft shapes and fog hide the difference above 1.5, and 2 would draw 78% more pixels.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
   renderer.outputColorSpace = THREE.SRGBColorSpace
 
   const scene = new THREE.Scene()
@@ -201,15 +202,18 @@ export function mountScene(canvas: HTMLCanvasElement, initial: ScenePalette, vie
       apply(current)
     }
     const scroll = Math.min(1, window.scrollY / window.innerHeight)
-    camX += (mouseX * 3 - camX) * 0.04
-    camY += (-mouseY * 1.5 - camY) * 0.04
+    // Motion is scaled by time, so it looks the same at any frame rate. 1 step = 1/60 s.
+    const steps = dt * 60
+    const ease = 1 - Math.pow(0.96, steps)
+    camX += (mouseX * 3 - camX) * ease
+    camY += (-mouseY * 1.5 - camY) * ease
     if (canyon) camera.position.set(camX * 0.8, 2.2 + camY * 0.6 + scroll * 1.5, 14 - scroll * 10)
     else camera.position.set(camX, 6.5 + camY + scroll * 2, 24 - scroll * 16)
     camera.lookAt(lookTarget)
     for (const f of floaters) {
       f.obj.position.y = f.baseY + Math.sin(t * f.speed + f.phase) * 0.6
-      f.obj.rotation.y += f.spin * 0.01
-      f.obj.rotation.x += f.spin * 0.004
+      f.obj.rotation.y += f.spin * 0.01 * steps
+      f.obj.rotation.x += f.spin * 0.004 * steps
     }
     speckPoints.position.y = Math.sin(t * 0.2) * 0.5
     renderer.render(scene, camera)
@@ -220,22 +224,42 @@ export function mountScene(canvas: HTMLCanvasElement, initial: ScenePalette, vie
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (reduceMotion) render()
+    if (reduceMotion && ready) render()
   }
+  let ready = false
+  let disposed = false
   const ro = new ResizeObserver(resize)
   ro.observe(canvas)
   resize()
 
+  // Fast screens refresh 120 to 165 times a second. Skip every other frame there:
+  // 60 to 90 is smooth for this slow scene and costs half as much.
+  let drawn = 0
+  const loop = (now: number) => {
+    if (now - drawn < 10.5) return
+    drawn = now
+    render()
+  }
+
+  // The loop stops completely while the hero is off screen.
   let visible = true
-  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+  const io = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting
+    if (ready && !reduceMotion) renderer.setAnimationLoop(visible ? loop : null)
+  })
   io.observe(canvas)
 
-  if (reduceMotion) {
-    clock.stop()
+  // Let the graphics driver build the shaders in the background. Drawing straight away
+  // would block the page until they are done.
+  const start = () => {
+    if (disposed) return
+    ready = true
+    if (reduceMotion) clock.stop()
     render()
-  } else {
-    renderer.setAnimationLoop(() => visible && render())
+    canvas.dataset.ready = ''
+    if (!reduceMotion && visible) renderer.setAnimationLoop(loop)
   }
+  renderer.compileAsync(scene, camera).then(start, start)
 
   return {
     setPalette(p) {
@@ -245,13 +269,15 @@ export function mountScene(canvas: HTMLCanvasElement, initial: ScenePalette, vie
         current = to
         blend = 1
         apply(current)
-        if (reduceMotion) render()
+        if (reduceMotion && ready) render()
       } else {
         from = current
         blend = 0
       }
     },
     dispose() {
+      disposed = true
+      delete canvas.dataset.ready
       renderer.setAnimationLoop(null)
       window.removeEventListener('pointermove', onMove)
       ro.disconnect()

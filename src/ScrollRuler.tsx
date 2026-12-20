@@ -5,7 +5,8 @@
 // Hover the ruler or the list: the ruler shrinks to show the whole page, a box marks the part
 // on screen, and every title's letters fly to the place on the ruler where that section is.
 // Click a title, or a point on the ruler, to go there.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { onScrollFrame } from './hooks'
 import { profile } from './data'
 import './ruler.css'
 
@@ -65,7 +66,7 @@ function isDarkAt(x: number, y: number) {
 }
 
 // Each digit is a column of 0–9 that slides to show the current value, like an odometer.
-function Odometer({ value }: { value: number }) {
+const Odometer = memo(function Odometer({ value }: { value: number }) {
   const text = String(value).padStart(3, '0')
   return (
     <span className="ru-digits" aria-hidden="true">
@@ -81,7 +82,71 @@ function Odometer({ value }: { value: number }) {
       <span className="ru-pct">%</span>
     </span>
   )
+})
+
+// The ticks never change, so they are created once.
+const ticks = TICKS.map((i) => (
+  <span key={i} className={i % 5 ? 'ru-tick' : 'ru-tick ru-major'} style={{ top: `${i}%` }}>
+    {i % 5 === 0 && <b>{i}</b>}
+  </span>
+))
+
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+
+type TitleProps = Place & {
+  id: string
+  label: string
+  word: Word
+  current: boolean
+  flying: boolean
+  dark: boolean
+  enter: () => void
+  leave: () => void
 }
+
+// One section title. Memoised on plain values, so while the page scrolls only a title that
+// is riding along in the ruler renders again.
+const Title = memo(function Title({ id, label, word, up, right, x, y, scale, mode, current, flying, dark, enter, leave }: TitleProps) {
+  const long = word.width * scale
+  const thick = BIG * scale
+  const left = right - long
+  // The clickable area around the title.
+  const hit = up
+    ? { x: x - thick / 2 - 3, y: y - 3, w: thick + 6, h: long + 6 }
+    : { x: left - 4, y: y - thick / 2 - 3, w: long + 8, h: thick + 6 }
+  const last = word.glyphs.length - 1
+  return (
+    <div className={`ru-word is-${mode}${flying ? ' is-moving' : ''}`}>
+      <button
+        className="ru-hit"
+        aria-label={`Jump to ${label}`}
+        aria-current={current ? 'true' : undefined}
+        style={{ transform: `translate3d(${hit.x}px, ${hit.y}px, 0)`, width: hit.w, height: hit.h }}
+        onPointerEnter={enter}
+        onPointerLeave={leave}
+        onClick={() => go(id)}
+      />
+      {word.glyphs.map((g, k) => {
+        const along = (g.x + g.w / 2) * scale
+        const gx = up ? x : left + along
+        const gy = up ? y + long - along : y
+        return (
+          <span
+            key={k}
+            aria-hidden="true"
+            className={`ru-glyph${dark ? ' dark' : ''}`}
+            style={{
+              transform: `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${up ? -90 : 0}deg) scale(${scale.toFixed(4)})`,
+              transitionDelay: flying ? `${(last - k) * STAGGER}ms` : undefined,
+            }}
+          >
+            {g.ch}
+          </span>
+        )
+      })}
+    </div>
+  )
+})
 
 export default function ScrollRuler() {
   const track = useRef<HTMLDivElement>(null)
@@ -154,59 +219,50 @@ export default function ScrollRuler() {
   // On scroll: move the ruler with the page and place the marker. In the overview the
   // ruler holds still and shows the whole page.
   useEffect(() => {
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const y = window.scrollY
-      const vh = window.innerHeight
-      const full = Math.max(1, document.documentElement.scrollHeight)
-      const max = Math.max(1, full - vh)
-      const p = Math.min(1, Math.max(0, y / max))
-      if (track.current) track.current.style.transform = `translate3d(0, ${overRef.current ? 0 : -y}px, 0)`
-      if (marker.current) {
-        const at = overRef.current ? (y / full) * vh : p * vh
-        marker.current.style.transform = `translate3d(0, ${at.toFixed(1)}px, 0)`
-      }
-      setScroll(y)
-      const probe = y + vh * LEAD
-      let i = 0
-      for (let k = 0; k < marks.length; k++) if (marks[k].top <= probe) i = k
-      setActive(i)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [marks, over])
+    let y = 0
+    let vh = 0
+    return onScrollFrame({
+      read() {
+        y = window.scrollY
+        vh = window.innerHeight
+      },
+      write() {
+        const full = Math.max(1, doc)
+        const p = Math.min(1, Math.max(0, y / Math.max(1, full - vh)))
+        if (track.current) track.current.style.transform = `translate3d(0, ${overRef.current ? 0 : -y}px, 0)`
+        if (marker.current) {
+          const at = overRef.current ? (y / full) * vh : p * vh
+          marker.current.style.transform = `translate3d(0, ${at.toFixed(1)}px, 0)`
+        }
+        setScroll(y)
+        const probe = y + vh * LEAD
+        let i = 0
+        for (let k = 0; k < marks.length; k++) if (marks[k].top <= probe) i = k
+        setActive(i)
+      },
+    })
+  }, [marks, over, doc])
 
   // Hovering the ruler, the titles or the space between them keeps the overview open.
   // A short wait on the way in and out stops it flickering as the pointer crosses.
-  const setMode = (on: boolean) => {
+  const setMode = useCallback((on: boolean) => {
     if (overRef.current === on) return
     overRef.current = on
     setOver(on)
     setTween(true)
     window.setTimeout(() => setTween(false), 650)
     if (!on) setCursor(null)
-  }
-  const enter = () => {
+  }, [])
+  const enter = useCallback(() => {
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setMode(true), overRef.current ? 0 : 120)
-  }
-  const leave = () => {
+  }, [setMode])
+  const leave = useCallback(() => {
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setMode(false), 140)
-  }
+  }, [setMode])
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   const vh = view.h
   const full = Math.max(1, doc)
   const max = Math.max(1, full - vh)
@@ -267,11 +323,28 @@ export default function ScrollRuler() {
 
   // Light letters over dark sections, dark letters over light ones. A title in the ruler
   // always sits on the ruler's own background.
+  // Looking under a title makes the browser hit-test the page, so it happens a few times a
+  // second, from a timer between frames, rather than on every scroll frame.
   const ys = places.map((p) => (p.up ? 'u' : Math.round(p.y))).join(',')
+  const look = useRef({ ys, right })
+  const lookTimer = useRef(0)
   useEffect(() => {
-    if (!ys) return
-    setDark(ys.split(',').map((y) => y !== 'u' && isDarkAt(right - 20, Number(y))))
+    look.current = { ys, right }
+    if (!ys || lookTimer.current) return
+    lookTimer.current = window.setTimeout(() => {
+      lookTimer.current = 0
+      const at = look.current
+      const next = at.ys.split(',').map((y) => y !== 'u' && isDarkAt(at.right - 20, Number(y)))
+      setDark((was) => (was.length === next.length && was.every((d, i) => d === next[i]) ? was : next))
+    }, 120)
   }, [ys, scroll, right])
+  useEffect(
+    () => () => {
+      clearTimeout(lookTimer.current)
+      lookTimer.current = 0
+    },
+    [],
+  )
 
   return (
     <>
@@ -284,15 +357,11 @@ export default function ScrollRuler() {
         onClick={(e) => over && scrub(e.clientY)}
       >
         <div className="ru-track" ref={track} style={{ height: over ? vh : doc }}>
-          {TICKS.map((i) => (
-            <span key={i} className={i % 5 ? 'ru-tick' : 'ru-tick ru-major'} style={{ top: `${i}%` }}>
-              {i % 5 === 0 && <b>{i}</b>}
-            </span>
-          ))}
+          {ticks}
         </div>
 
         {/* The part of the page on screen, shown in the overview. */}
-        <span className="ru-window" style={{ top: (scroll / full) * vh, height: (vh / full) * vh }} />
+        <span className="ru-window" style={{ transform: `translate3d(0, ${over ? ((scroll / full) * vh).toFixed(1) : 0}px, 0)`, height: (vh / full) * vh }} />
 
         <div className="ru-marker" ref={marker}>
           <span className="ru-line" />
@@ -314,45 +383,19 @@ export default function ScrollRuler() {
           const word = words[m.label]
           const at = places[i]
           if (!word || !at) return null
-          const long = word.width * at.scale
-          const thick = BIG * at.scale
-          const left = at.right - long
-          // The clickable area around the title.
-          const hit = at.up
-            ? { x: at.x - thick / 2 - 3, y: at.y - 3, w: thick + 6, h: long + 6 }
-            : { x: left - 4, y: at.y - thick / 2 - 3, w: long + 8, h: thick + 6 }
-          const flying = moving.includes(i)
-          const last = word.glyphs.length - 1
           return (
-            <div key={m.id} className={`ru-word is-${at.mode}${flying ? ' is-moving' : ''}`}>
-              <button
-                className="ru-hit"
-                aria-label={`Jump to ${m.label}`}
-                aria-current={i === active ? 'true' : undefined}
-                style={{ transform: `translate3d(${hit.x}px, ${hit.y}px, 0)`, width: hit.w, height: hit.h }}
-                onPointerEnter={enter}
-                onPointerLeave={leave}
-                onClick={() => go(m.id)}
-              />
-              {word.glyphs.map((g, k) => {
-                const along = (g.x + g.w / 2) * at.scale
-                const x = at.up ? at.x : left + along
-                const y = at.up ? at.y + long - along : at.y
-                return (
-                  <span
-                    key={k}
-                    aria-hidden="true"
-                    className={`ru-glyph${dark[i] ? ' dark' : ''}`}
-                    style={{
-                      transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${at.up ? -90 : 0}deg) scale(${at.scale.toFixed(4)})`,
-                      transitionDelay: flying ? `${(last - k) * STAGGER}ms` : undefined,
-                    }}
-                  >
-                    {g.ch}
-                  </span>
-                )
-              })}
-            </div>
+            <Title
+              key={m.id}
+              id={m.id}
+              label={m.label}
+              word={word}
+              {...at}
+              current={i === active}
+              flying={moving.includes(i)}
+              dark={dark[i] ?? false}
+              enter={enter}
+              leave={leave}
+            />
           )
         })}
       </nav>
